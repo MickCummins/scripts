@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -u
+[[ $# -eq 0 ]] && { echo "Usage: ntfy-run <command> [args...]" >&2; exit 2; }
+START=$(date +%s)
+"$@"
+RC=$?
+E=$(( $(date +%s) - START ))
+D=$(printf '%dh %02dm %02ds' $((E/3600)) $(((E%3600)/60)) $((E%60)))
+if [[ $RC -eq 0 ]]; then
+  ~/.local/bin/ntfy-send "$(hostname -s): Done ($D)" "Succeeded: $*" "default" "white_check_mark"
+else
+  ~/.local/bin/ntfy-send "$(hostname -s): Failed (exit $RC)" "Failed after $D: $*" "high" "rotating_light"
+fi
+exit "$RC"

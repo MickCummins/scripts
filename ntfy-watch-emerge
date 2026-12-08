@@ -1,0 +1,10 @@
+#!/usr/bin/env bash
+set -euo pipefail
+PID="${1:-$(pgrep -o -f 'python.*/emerge([[:space:]]|$)' || true)}"
+[[ -n "$PID" && -d "/proc/$PID" ]] || { echo "No running emerge found." >&2; exit 1; }
+START=$(date +%s)
+echo "Watching emerge PID $PID..."
+while [[ -d "/proc/$PID" ]]; do sleep 5; done
+E=$(( $(date +%s) - START ))
+D=$(printf '%dh %02dm %02ds' $((E/3600)) $(((E%3600)/60)) $((E%60)))
+~/.local/bin/ntfy-send "$(hostname -s): emerge finished" "PID $PID finished after $D." "default" "white_check_mark"

@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+source "${HOME}/.config/ntfy/env"
+curl -fsS \
+  -H "Title: ${1:-$(hostname -s)}" \
+  -H "Priority: ${3:-default}" \
+  -H "Tags: ${4:-computer}" \
+  -d "${2:-Task completed}" \
+  "${NTFY_URL%/}/${NTFY_TOPIC}" >/dev/null
